@@ -1,0 +1,18 @@
+.latex-build/
+node_modules/
+
+# Documentos reales de prueba: esta herramienta es generica,
+# no debe llevar contenido de documentos personales/academicos.
+*.tex
+*.bib
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc

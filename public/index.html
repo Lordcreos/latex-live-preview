@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LaTeX Live Preview</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f7f9;
+        --panel: #ffffff;
+        --text: #182026;
+        --muted: #5d6972;
+        --border: #cfd8df;
+        --accent: #0f766e;
+        --error: #b42318;
+        --shadow: 0 12px 30px rgba(24, 32, 38, 0.12);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #11171a;
+          --panel: #192226;
+          --text: #eef3f5;
+          --muted: #a9b5bb;
+          --border: #334148;
+          --shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .app {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100vh;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+      }
+
+      .title {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0;
+        white-space: nowrap;
+      }
+
+      #fileName {
+        color: var(--muted);
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .headerActions {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .stats {
+        display: inline-grid;
+        grid-template-columns: repeat(3, auto);
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .statItem {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        padding: 4px 7px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+
+      .statValue {
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      .downloadButton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .downloadButton:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      .status.ready .dot {
+        background: var(--accent);
+      }
+
+      .status.preview .dot {
+        background: var(--accent);
+      }
+
+      .status.building .dot {
+        background: #d97706;
+      }
+
+      .status.error .dot {
+        background: var(--error);
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        min-height: 0;
+      }
+
+      .viewer {
+        min-width: 0;
+        min-height: 0;
+        padding: 14px;
+      }
+
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: white;
+        box-shadow: var(--shadow);
+      }
+
+      aside {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-height: 0;
+        border-left: 1px solid var(--border);
+        background: var(--panel);
+      }
+
+      .panelHead {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panelHead strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .panelHead span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      pre {
+        margin: 0;
+        padding: 14px;
+        min-height: 0;
+        overflow: auto;
+        color: var(--text);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      }
+
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+          grid-template-rows: minmax(0, 1fr) 220px;
+        }
+
+        header {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .headerActions {
+          width: 100%;
+          justify-content: space-between;
+          flex-wrap: wrap;
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, auto);
+        }
+
+        aside {
+          border-left: 0;
+          border-top: 1px solid var(--border);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="title">
+          <h1>LaTeX Live Preview</h1>
+          <span id="fileName">document.tex</span>
+        </div>
+        <div class="headerActions">
+          <div class="stats" aria-label="Contador del documento">
+            <span class="statItem"><span id="wordCount" class="statValue">0</span> palabras</span>
+            <span class="statItem"><span id="charCount" class="statValue">0</span> caracteres</span>
+            <span class="statItem"><span id="charNoSpaceCount" class="statValue">0</span> sin espacios</span>
+          </div>
+          <a id="txtDownload" class="downloadButton" href="/export.txt" download title="Descargar como TXT">
+            <span aria-hidden="true">TXT</span>
+          </a>
+          <div id="status" class="status building">
+            <span class="dot"></span>
+            <span id="statusText">Compilando</span>
+          </div>
+        </div>
+      </header>
+      <main>
+        <section class="viewer">
+          <iframe id="pdfFrame" title="Vista previa PDF"></iframe>
+        </section>
+        <aside>
+          <div class="panelHead">
+            <strong>Salida de compilacion</strong>
+            <span id="updatedAt">Esperando cambios</span>
+          </div>
+          <pre id="log">Iniciando servidor...</pre>
+        </aside>
+      </main>
+    </div>
+
+    <script>
+      const statusEl = document.getElementById("status");
+      const statusText = document.getElementById("statusText");
+      const fileName = document.getElementById("fileName");
+      const updatedAt = document.getElementById("updatedAt");
+      const log = document.getElementById("log");
+      const frame = document.getElementById("pdfFrame");
+      const txtDownload = document.getElementById("txtDownload");
+      const wordCount = document.getElementById("wordCount");
+      const charCount = document.getElementById("charCount");
+      const charNoSpaceCount = document.getElementById("charNoSpaceCount");
+
+      const numberFormatter = new Intl.NumberFormat("es");
+
+      function setState(state, text) {
+        statusEl.className = `status ${state}`;
+        statusText.textContent = text;
+      }
+
+      function refreshFrame(path) {
+        const suffix = path.includes(".pdf") ? "#view=FitH" : "";
+        frame.src = `${path}?v=${Date.now()}${suffix}`;
+      }
+
+      function updateStats(stats = {}) {
+        wordCount.textContent = numberFormatter.format(stats.words || 0);
+        charCount.textContent = numberFormatter.format(stats.characters || 0);
+        charNoSpaceCount.textContent = numberFormatter.format(stats.charactersNoSpaces || 0);
+      }
+
+      async function loadState() {
+        const response = await fetch("/state");
+        const state = await response.json();
+        fileName.textContent = state.texFile;
+        txtDownload.href = state.textPath || "/export.txt";
+        updateStats(state.stats);
+        log.textContent = state.log || "Sin salida todavia.";
+        updatedAt.textContent = state.updatedAt ? `Ultima compilacion: ${new Date(state.updatedAt).toLocaleTimeString()}` : "Sin compilacion todavia";
+
+        if (state.status === "success") {
+          setState("ready", "Listo");
+          refreshFrame(state.viewerPath || state.pdfPath);
+        } else if (state.status === "preview") {
+          setState("preview", "Vista HTML");
+          refreshFrame(state.viewerPath);
+        } else if (state.status === "error") {
+          setState("error", "Error");
+          if (state.viewerPath) refreshFrame(state.viewerPath);
+        } else {
+          setState("building", "Compilando");
+        }
+      }
+
+      loadState();
+
+      const events = new EventSource("/events");
+      events.addEventListener("message", (event) => {
+        const state = JSON.parse(event.data);
+        fileName.textContent = state.texFile;
+        txtDownload.href = state.textPath || "/export.txt";
+        updateStats(state.stats);
+        log.textContent = state.log || "Sin salida.";
+        updatedAt.textContent = state.updatedAt ? `Ultima compilacion: ${new Date(state.updatedAt).toLocaleTimeString()}` : "Compilando";
+
+        if (state.status === "success") {
+          setState("ready", "Listo");
+          refreshFrame(state.viewerPath || state.pdfPath);
+        } else if (state.status === "preview") {
+          setState("preview", "Vista HTML");
+          refreshFrame(state.viewerPath);
+        } else if (state.status === "error") {
+          setState("error", "Error");
+          if (state.viewerPath) refreshFrame(state.viewerPath);
+        } else {
+          setState("building", "Compilando");
+        }
+      });
+    </script>
+  </body>
+</html>
